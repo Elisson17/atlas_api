@@ -14,6 +14,6 @@ class CreateCards < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :cards, [:column_id, :position]
+    add_index :cards, [ :column_id, :position ]
   end
 end

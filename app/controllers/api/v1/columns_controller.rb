@@ -6,7 +6,7 @@ module Api
       before_action -> { authorize_board_access!(@board) }
 
       def index
-        @columns = @board.columns.includes(cards: [:labels, :creator, :assignee])
+        @columns = @board.columns.includes(cards: [ :labels, :creator, :assignee ])
       end
 
       def create

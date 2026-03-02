@@ -7,6 +7,6 @@ class CreateCardLabels < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :card_labels, [:card_id, :label_id], unique: true
+    add_index :card_labels, [ :card_id, :label_id ], unique: true
   end
 end

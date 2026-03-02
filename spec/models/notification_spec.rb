@@ -42,7 +42,7 @@ RSpec.describe Notification, type: :model do
         old_notification = create(:notification, created_at: 2.days.ago)
         new_notification = create(:notification, created_at: 1.hour.ago)
 
-        expect(Notification.recent).to eq([new_notification, old_notification])
+        expect(Notification.recent).to eq([ new_notification, old_notification ])
       end
     end
   end

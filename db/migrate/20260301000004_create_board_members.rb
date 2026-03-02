@@ -8,6 +8,6 @@ class CreateBoardMembers < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :board_members, [:board_id, :user_id], unique: true
+    add_index :board_members, [ :board_id, :user_id ], unique: true
   end
 end

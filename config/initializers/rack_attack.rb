@@ -23,7 +23,7 @@ class Rack::Attack
     [
       429,
       { "Content-Type" => "application/json" },
-      [{ error: "Rate limit exceeded. Try again later." }.to_json]
+      [ { error: "Rate limit exceeded. Try again later." }.to_json ]
     ]
   end
 end

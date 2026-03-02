@@ -1,5 +1,5 @@
 puts "Cleaning database..."
-[Activity, Comment, CardLabel, Card, Label, Column, BoardFavorite, BoardMember, Board, Notification, RefreshToken, User].each(&:delete_all)
+[ Activity, Comment, CardLabel, Card, Label, Column, BoardFavorite, BoardMember, Board, Notification, RefreshToken, User ].each(&:delete_all)
 
 puts "Creating users..."
 main_user = User.create!(
@@ -20,11 +20,11 @@ users = 9.times.map do |i|
     last_name: Faker::Name.last_name,
     username: Faker::Internet.unique.username(specifier: 3..20, separators: %w[_]),
     confirmed_at: Time.current,
-    online_status: [:offline, :online, :away].sample
+    online_status: [ :offline, :online, :away ].sample
   )
 end
 
-all_users = [main_user] + users
+all_users = [ main_user ] + users
 puts "  #{all_users.size} users created"
 
 puts "Creating personal boards..."
@@ -46,7 +46,7 @@ team_boards = 5.times.map do
 
   members = users.sample(rand(3..6))
   members.each do |user|
-    board.board_members.create!(user: user, role: [:member, :member, :admin].sample)
+    board.board_members.create!(user: user, role: [ :member, :member, :admin ].sample)
   end
 
   board
@@ -57,11 +57,11 @@ other_boards = 5.times.map do
   board = owner.owned_boards.create!(
     name: Faker::App.name,
     description: Faker::Lorem.paragraph(sentence_count: 2),
-    board_type: [:personal, :team].sample
+    board_type: [ :personal, :team ].sample
   )
 
   if board.team?
-    [main_user, *users.sample(rand(2..4))].uniq.each do |user|
+    [ main_user, *users.sample(rand(2..4)) ].uniq.each do |user|
       next if user.id == owner.id
 
       board.board_members.create!(user: user, role: :member)
@@ -80,11 +80,11 @@ all_boards.sample(6).each_with_index do |board, idx|
 end
 
 column_names = [
-  ["Backlog", "To Do", "In Progress", "Review", "Done"],
-  ["Ideas", "Planning", "Development", "Testing", "Deployed"],
-  ["New", "Active", "Resolved", "Closed"],
-  ["Incoming", "Triaged", "Working On", "Completed", "Archived"],
-  ["Draft", "In Review", "Approved", "Published"]
+  [ "Backlog", "To Do", "In Progress", "Review", "Done" ],
+  [ "Ideas", "Planning", "Development", "Testing", "Deployed" ],
+  [ "New", "Active", "Resolved", "Closed" ],
+  [ "Incoming", "Triaged", "Working On", "Completed", "Archived" ],
+  [ "Draft", "In Review", "Approved", "Published" ]
 ]
 
 label_presets = [
@@ -98,7 +98,7 @@ label_presets = [
   { name: "Frontend", color: "#f59e0b" }
 ]
 
-priorities = [nil, :urgent, :high, :medium, :low]
+priorities = [ nil, :urgent, :high, :medium, :low ]
 
 puts "Creating columns, labels, and cards..."
 all_boards.each do |board|
@@ -111,7 +111,7 @@ all_boards.each do |board|
     board.labels.create!(name: preset[:name], color: preset[:color])
   end
 
-  board_members_ids = [board.owner_id] + board.board_members.pluck(:user_id)
+  board_members_ids = [ board.owner_id ] + board.board_members.pluck(:user_id)
 
   columns.each do |column|
     rand(3..10).times do |pos|

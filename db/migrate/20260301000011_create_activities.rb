@@ -9,6 +9,6 @@ class CreateActivities < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :activities, [:card_id, :created_at]
+    add_index :activities, [ :card_id, :created_at ]
   end
 end

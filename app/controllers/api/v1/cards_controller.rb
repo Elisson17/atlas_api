@@ -30,7 +30,7 @@ module Api
         if @card.update(card_params)
           changes = tracked_fields.each_with_object({}) do |(field, old_val), hash|
             new_val = @card.send(field)
-            hash[field] = [old_val, new_val] if old_val != new_val
+            hash[field] = [ old_val, new_val ] if old_val != new_val
           end
 
           ActivityTracker.track_changes(card: @card, user: current_user, changes: changes) if changes.any?
