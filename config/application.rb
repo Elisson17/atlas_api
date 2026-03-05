@@ -15,6 +15,9 @@ module AtlasApi
     config.active_job.queue_adapter = :sidekiq
 
     config.middleware.use ActionDispatch::Cookies
+    config.middleware.use ActionDispatch::Session::CookieStore, key: "_atlas_admin_session"
+    config.middleware.use ActionDispatch::Flash
+    config.middleware.use Rack::MethodOverride
     config.middleware.use Rack::Attack
 
     config.generators do |g|
