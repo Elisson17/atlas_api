@@ -4,17 +4,17 @@ class Rack::Attack
   )
 
   throttle("req/ip", limit: 300, period: 5.minutes) do |req|
-    req.ip
+    req.ip unless Rails.env.development?
   end
 
   throttle("auth/ip", limit: 5, period: 1.minute) do |req|
-    if req.path.start_with?("/api/v1/auth") && req.post?
+    if !Rails.env.development? && req.path.start_with?("/api/v1/auth") && req.post?
       req.ip
     end
   end
 
   throttle("auth/email", limit: 5, period: 1.minute) do |req|
-    if req.path == "/api/v1/auth/login" && req.post?
+    if !Rails.env.development? && req.path == "/api/v1/auth/login" && req.post?
       req.params.dig("email")&.downcase&.strip
     end
   end
