@@ -8,24 +8,19 @@ gem "kamal", require: false
 gem "image_processing", "~> 1.2"
 gem "tzinfo-data", platforms: %i[windows jruby]
 
-# Authentication
 gem "devise"
 gem "jwt"
 gem "google-id-token"
 
-# API
 gem "jbuilder"
 gem "rack-cors"
 gem "rack-attack"
 
-# Background Jobs & Real-time
 gem "sidekiq"
 gem "redis"
 
-# Storage
 gem "aws-sdk-s3", require: false
 
-# Environment
 gem "dotenv-rails"
 
 group :development, :test do
