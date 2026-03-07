@@ -1,7 +1,7 @@
 json.columns @columns do |column|
   json.partial! "api/v1/columns/column", column: column
   json.cards column.cards do |card|
-    json.extract! card, :id, :title, :priority, :position, :start_date, :due_date
+    json.extract! card, :id, :title, :priority, :position, :start_date, :due_date, :column_id
     json.labels card.labels do |label|
       json.extract! label, :id, :name, :color
     end

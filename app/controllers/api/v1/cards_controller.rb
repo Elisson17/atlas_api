@@ -32,7 +32,18 @@ class Api::V1::CardsController < Api::V1::BaseController
       end
 
       ActivityTracker.track_changes(card: @card, user: current_user, changes: changes) if changes.any?
-      BoardChannel.broadcast_to(@board, { type: "card_updated", card: { id: @card.id, title: @card.title, column_id: @card.column_id } })
+      assignee = @card.assignee
+      BoardChannel.broadcast_to(@board, {
+        type: "card_updated",
+        card: {
+          id: @card.id,
+          title: @card.title,
+          column_id: @card.column_id,
+          priority: @card.priority,
+          due_date: @card.due_date,
+          assignee: assignee ? { id: assignee.id, username: assignee.username, first_name: assignee.first_name, last_name: assignee.last_name, avatar_url: assignee.avatar_url } : nil
+        }
+      })
       render :show
     else
       render json: { errors: @card.errors.full_messages }, status: :unprocessable_entity
@@ -47,35 +58,22 @@ class Api::V1::CardsController < Api::V1::BaseController
 
   def move
     from_column = @card.column
-    target_column = params[:column_id] ? Column.find(params[:column_id]) : from_column
+    to_column = Column.find(params[:column_id])
     target_position = params[:position].to_i
 
-    ActiveRecord::Base.transaction do
-      if target_column.id != from_column.id
-        from_column.cards.where("position > ?", @card.position).update_all("position = position - 1")
-        target_column.cards.where("position >= ?", target_position).update_all("position = position + 1")
-        @card.update!(column: target_column, position: target_position)
-      else
-        if target_position < @card.position
-          from_column.cards.where("position >= ? AND position < ? AND id != ?", target_position, @card.position, @card.id)
-                     .update_all("position = position + 1")
-        elsif target_position > @card.position
-          from_column.cards.where("position > ? AND position <= ? AND id != ?", @card.position, target_position, @card.id)
-                     .update_all("position = position - 1")
-        end
-        @card.update!(position: target_position)
-      end
-    end
-
-    if target_column.id != from_column.id
+    if @card.update(card_params)
       ActivityTracker.track(
         card: @card, user: current_user, action: :card_moved,
-        metadata: { from_column: from_column.name, to_column: target_column.name, from_column_id: from_column.id, to_column_id: target_column.id }
+        metadata: {
+          from_column: from_column.name, to_column: to_column.name,
+          from_column_id: from_column.id, to_column_id: to_column.id
+        }
       )
+      BoardChannel.broadcast_to(@board, { type: "card_moved", card: { id: @card.id, column_id: to_column.id, position: target_position } })
+      render :show
+    else
+      render json: { errors: @card.errors.full_messages }, status: :unprocessable_entity
     end
-
-    BoardChannel.broadcast_to(@board, { type: "card_moved", card: { id: @card.id, column_id: target_column.id, position: target_position } })
-    render :show
   end
 
   private
@@ -91,6 +89,6 @@ class Api::V1::CardsController < Api::V1::BaseController
   end
 
   def card_params
-    params.require(:card).permit(:title, :description, :priority, :assignee_id, :start_date, :due_date, :position)
+    params.require(:card).permit(:title, :description, :priority, :assignee_id, :start_date, :due_date, :position, :column_id)
   end
 end
